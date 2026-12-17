@@ -8,23 +8,26 @@ lexical, brand and reputation evidence rather than acting as a verdict on its ow
 Probability -> weight mapping
 -----------------------------
 ``weight = clamp(SHRINK * logit(p), MIN_WEIGHT, MAX_WEIGHT)`` with ``SHRINK = 0.6``,
-``MIN_WEIGHT = -2.5`` and ``MAX_WEIGHT = +2.5``; ``p`` is clipped to ``[1e-6, 1-1e-6]``
+``MIN_WEIGHT = -2.5`` and ``MAX_WEIGHT = +1.5``; ``p`` is clipped to ``[1e-6, 1-1e-6]``
 before the logit.
 
 * The model is trained on a balanced set and is overconfident (probabilities pin near 0
-  or 1), so the raw logit is shrunk toward zero: ``p = 0.9`` gives about +1.3,
-  ``p = 0.98`` about +2.3 and ``p >= 0.985`` hits the +2.5 ceiling, while
-  ``p = 0.1`` gives about -1.3.
+  or 1), so the raw logit is shrunk toward zero: ``p = 0.9`` gives about +1.3 and
+  ``p >= 0.924`` hits the +1.5 ceiling, while ``p = 0.1`` gives about -1.3 and
+  ``p <= 0.015`` hits the -2.5 floor.
 * The positive ceiling is deliberately kept below what, added to the ``-2.0`` prior,
-  would reach the "malicious" threshold (risk ``0.85`` ≈ logit ``+1.73``): with the cap
-  at ``+2.5`` the model alone tops out at risk ≈ ``0.62`` ("suspicious"), so a correct
-  block always needs a corroborating structural, brand or reputation signal. This is
-  the precision guard — on realistic data the byte-CNN over-fires on long or unusual but
-  legitimate URLs, so it is treated as corroboration, not a verdict.
+  would reach even the "suspicious" threshold (risk ``0.50`` = logit ``0``): with the cap
+  at ``+1.5`` the model alone tops out at risk ≈ ``0.38`` ("benign"), so a warning needs
+  at least one corroborating structural, brand or reputation signal, and a block (risk
+  ``0.85`` ≈ logit ``+1.73``) needs more. This is the precision guard — on realistic data
+  the byte-CNN over-fires on long or unusual but legitimate URLs, so it is treated as
+  corroboration, not a verdict.
 * Known dataset caveat: the model over-scores long legitimate URLs. URLs longer than
-  ``LONG_URL_CHARS`` characters therefore get a much lower positive ceiling
-  (``LONG_URL_MAX_WEIGHT = +1.0``) and a reduced confidence, leaving the benign
-  reputation evidence free to balance it. Negative weights are unaffected.
+  ``LONG_URL_CHARS`` characters therefore get a lower positive ceiling
+  (``LONG_URL_MAX_WEIGHT = +0.8``) and a reduced confidence
+  (``LONG_URL_CONFIDENCE = 0.7``, so at most +0.56 after fusion, risk ≈ ``0.19`` alone),
+  leaving the benign reputation evidence free to balance it. Negative weights are
+  unaffected.
 
 If the model assets are missing or invalid the analyzer skips cleanly: it returns an
 empty result with ``meta["ml_note"]`` explaining why, and never raises.

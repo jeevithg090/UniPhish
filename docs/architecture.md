@@ -145,10 +145,10 @@ the score as an ordering and a decomposition, not a literal probability.
 Two properties worth knowing:
 
 * **The ML model is just one signal** (`ml.cnn.phishing`, weight shrunk by 0.6 and capped at
-  +4.0, or down to -2.5 for benign readings; long URLs are capped lower). Alone it lands at
-  about 88/100, which is above the warn line. That is the cause of the 25 % URL
-  false-positive rate in [evaluation.md](evaluation.md); the extension solves it by never
-  letting the CNN warn without corroboration, and the Python engine has not adopted that yet.
+  +1.5, or down to -2.5 for benign readings; long URLs are capped at +0.8). Alone it lands at
+  about 38/100, below the warn line, so the CNN never warns without corroboration. Before
+  the cap it scored about 88/100 alone and caused the 25.4 % URL false-positive rate; with
+  the cap the fused FPR is 8.8 % (see [evaluation.md](evaluation.md)).
 * **Legitimacy is evidence, not an override.** An official brand domain or a top-ranked site
   contributes negative weight; it is withheld for living-off-trusted-sites hosts, shorteners,
   dynamic DNS and open-redirect abuse so a phishing page on `pages.dev` or `sites.google.com`

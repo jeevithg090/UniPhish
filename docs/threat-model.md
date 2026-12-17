@@ -133,9 +133,10 @@ operator can compensate, and so that nobody discovers them the hard way.
 3. **Body size cap is enforced in-process.** Bodies over 40 MB are refused with 413 whether
    or not they declare a `Content-Length` (the streamed byte count is checked too), but the
    bytes are still received up to the cap; set a smaller limit at the proxy if you can.
-4. **The CNN raises false alarms** (25 % FPR on the synthetic URL set; alone it lands at about
-   88/100) and the fused score is poorly calibrated (ECE 0.145). Do not auto-block on the
-   Python engine's ML signal alone without corroboration.
+4. **The CNN raises false alarms.** Its weight is capped at +1.5, so alone it lands at about
+   38/100 and cannot warn or block, but it still lifts the fused URL FPR from 0.6 % (rules
+   only) to 8.8 % on the synthetic set, and the fused score is poorly calibrated (ECE 0.145).
+   Use rules-only scoring where precision matters most.
 5. **Cold-start timeout.** The first scan in a process can time out the `url` analyzer while
    the brand data loads, silently dropping its evidence for that call. Warm the engine at
    start-up. A timed-out analyzer is visible only in `verdict.analyzers`.
